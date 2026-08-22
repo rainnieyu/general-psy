@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>人本主义园</title>
+  <style>
+    :root {
+      --bg: #e8e0d4;
+      --card: #f7f1e8;
+      --red: #7c2727;
+      --dark: #28231e;
+      --gold: #a98a5b;
+      --green: #2f6b4f;
+      --gray: #d9cfc0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", serif;
+      background: var(--bg);
+      color: var(--dark);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px 16px 26px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      border: 1px solid #cbbda8;
+    }
+
+    h1 { font-size: 24px; color: var(--red); text-align: center; letter-spacing: 3px; margin-bottom: 4px; }
+    .subtitle { text-align: center; font-size: 14px; color: #6f6252; margin-bottom: 18px; line-height: 1.8; }
+
+    .screen { transition: all 0.2s ease; }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      font-size: 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .btn:hover { background: #5f1d1d; }
+    .btn.secondary { background: #6f5c43; }
+    .btn.ghost { background: transparent; color: var(--red); border: 1px solid var(--red); }
+    .btn.small { padding: 6px 12px; font-size: 13px; }
+    .center { text-align: center; margin-top: 12px; }
+
+    .top-bar {
+      background: #f3ece0;
+      border: 1px solid #d8c9b2;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .top-bar b { color: var(--red); }
+
+    .overview-card {
+      background: #f8f1e6;
+      border: 1px solid #d8c9b2;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .overview-card h3 { font-size: 15px; color: var(--red); margin-bottom: 10px; }
+
+    .mastery-bar { height: 14px; background: #eee4d3; border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .mastery-fill { height: 100%; background: linear-gradient(90deg, #b33a3a, #d9a13b, #2f6b4f); border-radius: 999px; transition: width 0.4s ease; }
+    .mastery-text { text-align: right; font-size: 13px; color: #675a4a; margin-bottom: 12px; }
+
+    .card-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .card-btn {
+      flex: 1 1 120px;
+      background: #faf6ef;
+      border: 1px solid #d8c9b2;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 13px;
+      color: #3e3328;
+    }
+    .card-btn:hover { border-color: var(--red); background: #fff4e2; transform: translateY(-2px); }
+    .card-btn .icon { font-size: 24px; display: block; margin-bottom: 4px; }
+
+    .scene-box {
+      background: #f1e8da;
+      border: 2px solid #c9b795;
+      border-radius: 20px;
+      padding: 16px;
+      min-height: 300px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 20px rgba(90,70,40,0.08);
+    }
+    .scene-title { font-size: 15px; color: #6b5437; letter-spacing: 1px; margin-bottom: 12px; font-weight: 600; text-align: center; }
+    .scene-text { font-size: 15px; line-height: 2; color: #3d332a; white-space: pre-line; margin-bottom: 14px; }
+
+    .knowledge-stage {
+      background: #faf3e7;
+      border: 1px solid #d8c9b2;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .knowledge-stage h4 { font-size: 15px; color: #3e3328; margin-bottom: 4px; }
+    .knowledge-stage p { font-size: 13px; color: #675a4a; line-height: 1.7; }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #e6dac8;
+      border: 1px solid #b7a482;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #3d332a;
+      transition: all 0.15s ease;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .option-btn:hover:not(:disabled) { background: #f0e6d4; border-color: #8f7040; }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { background: #dfeede; border-color: #4d7b5e; color: #1f4a32; font-weight: 600; }
+    .option-btn.wrong-flash { background: #f0c9c3; border-color: #a64b3a; }
+
+    .hint { font-size: 13px; color: #7c6a52; margin-top: 10px; font-style: italic; min-height: 20px; line-height: 1.6; }
+
+    .wrong-item {
+      background: #faf3f3;
+      border: 1px solid #e6caca;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .wrong-item .w-question { font-size: 14px; color: #3e3328; line-height: 1.6; margin-bottom: 4px; }
+    .wrong-item .w-answer { font-size: 13px; color: #675a4a; margin-bottom: 6px; }
+
+    .save-hint { text-align: center; font-size: 12px; color: #8a7b69; margin-top: 8px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <h1>人本主义园</h1>
+    <div class="subtitle">马斯洛 · 罗杰斯 · 自我实现</div>
+
+    <!-- 主界面 -->
+    <div id="palaceScreen" class="screen">
+      <div class="top-bar">
+        <span>园林掌握度：<b id="masteryText">0%</b></span>
+        <span>
+          <a href="chapter12.html" class="btn small ghost" style="text-decoration: none;">← 返回第12章</a>
+          <button id="wrongBtn" class="btn small ghost">❄️ 错题册</button>
+        </span>
+      </div>
+
+      <div class="overview-card">
+        <h3>🌿 人本主义园</h3>
+        <p style="font-size: 14px; color: #4d4034; line-height: 1.8; white-space: pre-line;">
+          你走进人本主义园，阳光温和，花草自在生长。
+
+          一位先生正在给花浇水，头也不抬地说：
+
+          “人不是被本能推着走，也不是被环境牵着走。人心里有股向上的力量，想要成为自己。”
+
+          他看向你：
+
+          “你信吗？”
+        </p>
+        <div class="card-row">
+          <div class="card-btn" id="knowledgeBtn">
+            <span class="icon">📜</span>
+            自我实现卷
+          </div>
+          <div class="card-btn" data-mode="theory">
+            <span class="icon">🕯️</span>
+            概念判断
+          </div>
+          <div class="card-btn" data-mode="case">
+            <span class="icon">🌸</span>
+            园中旧事
+          </div>
+          <div class="card-btn" data-mode="compare">
+            <span class="icon">⚖️</span>
+            易混之辨
+          </div>
+        </div>
+      </div>
+
+      <div class="center">
+        <a href="chapter12.html" class="btn secondary" style="text-decoration: none;">返回第12章大地图</a>
+      </div>
+
+      <div class="save-hint">💾 进度自动保存，返回第12章总览即可看到本章进度</div>
+    </div>
+
+    <!-- 知识点界面 -->
+    <div id="knowledgeScreen" class="screen hidden">
+      <div class="top-bar">
+        <span>📜 自我实现卷</span>
+        <a href="chapter12.html" class="btn small ghost" style="text-decoration: none;">← 返回第12章</a>
+      </div>
+
+      <div class="scene-box">
+        <div class="scene-title">人本主义人格理论核心概念</div>
+        <div class="scene-text">先生展开一卷书页，上面写着人本主义的重要概念。</div>
+
+        <div class="knowledge-stage">
+          <h4>🔺 马斯洛需要层次理论</h4>
+          <p>从低到高：生理需要、安全需要、归属与爱、尊重需要、自我实现需要。</p>
+        </div>
+
+        <div class="knowledge-stage">
+          <h4>🌱 自我实现</h4>
+          <p>指个体充分发挥潜能，成为自己能够成为的人。</p>
+        </div>
+
+        <div class="knowledge-stage">
+          <h4>❤️ 罗杰斯自我概念</h4>
+          <p>强调自我概念、积极关注和一致性的重要性。</p>
+        </div>
+      </div>
+
+      <div class="center">
+        <button id="backPalaceFromKnowledgeBtn" class="btn secondary">返回园林</button>
+        <a href="chapter12.html" class="btn secondary" style="margin-left: 8px; text-decoration: none;">返回第12章大地图</a>
+      </div>
+    </div>
+
+    <!-- 错题册界面 -->
+    <div id="wrongScreen" class="screen hidden">
+      <div class="top-bar">
+        <span>❄️ 人本主义园错题册</span>
+        <a href="chapter12.html" class="btn small ghost" style="text-decoration: none;">← 返回第12章</a>
+      </div>
+
+      <div class="overview-card">
+        <h3>错题列表</h3>
+        <div id="wrongList"></div>
+      </div>
+
+      <div class="center">
+        <button id="backPalaceBtn" class="btn secondary">返回园林</button>
+        <a href="chapter12.html" class="btn secondary" style="margin-left: 8px; text-decoration: none;">返回第12章大地图</a>
+      </div>
+    </div>
+
+    <!-- 练习界面 -->
+    <div id="practiceScreen" class="screen hidden">
+      <div class="top-bar">
+        <span id="practiceTitle">练习</span>
+        <span>
+          <a href="chapter12.html" class="btn small ghost" style="text-decoration: none;">← 返回第12章</a>
+          <button id="exitBtn" class="btn small ghost">退出练习</button>
+        </span>
+      </div>
+      <div class="scene-box">
+        <div class="scene-text" id="questionText"></div>
+        <div id="optionsBox"></div>
+        <div class="hint" id="hintText"></div>
+      </div>
+      <div class="center" id="actionArea"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'puxin12_humanistic';
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function writeSave() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+    }
+
+    let gameState = loadSave() || {
+      total: 0,
+      correct: 0,
+      wrong: 0,
+      wrongQuestions: []
+    };
+
+    const modeNames = {
+      theory: '🕯️ 概念判断',
+      case: '🌸 园中旧事',
+      compare: '⚖️ 易混之辨'
+    };
+
+    const questionBank = {
+      theory: [
+        { q: '马斯洛需要层次理论中，最高层次是？', opts: ['安全需要', '尊重需要', '自我实现需要', '归属与爱'], answer: 2, explain: '马斯洛需要层次的最高层是自我实现需要。' },
+        { q: '强调“自我概念”和“积极关注”的是？', opts: ['马斯洛', '罗杰斯', '弗洛伊德', '卡特尔'], answer: 1, explain: '罗杰斯强调自我概念和积极关注。' },
+        { q: '人本主义人格理论最强调？', opts: ['潜意识', '自我实现', '环境强化', '特质测量'], answer: 1, explain: '人本主义强调自我实现和人的成长。' }
+      ],
+      case: [
+        { q: '一个人不再为温饱发愁，开始追求实现自己的理想和潜能。这最接近马斯洛哪个层次？', opts: ['安全需要', '自我实现需要', '归属与爱', '尊重需要'], answer: 1, explain: '追求理想和潜能属于自我实现需要。' },
+        { q: '一个人特别在意别人是否喜欢自己，总担心被否定。罗杰斯最可能认为他缺少？', opts: ['积极关注', '自我实现', '高峰体验', '无条件的爱'], answer: 0, explain: '罗杰斯认为这种担心与积极关注需要有关。' },
+        { q: '一个人知道自己真实想法，也能坦然接受自己。罗杰斯会认为他？', opts: ['自我一致性高', '自我一致性低', '超我过强', '本我过强'], answer: 0, explain: '真实接纳自己是自我一致性高的表现。' }
+      ],
+      compare: [
+        { q: '马斯洛与罗杰斯都强调？', opts: ['潜意识', '自我成长', '环境决定', '特质'], answer: 1, explain: '两者都强调人的自我成长和潜能。' },
+        { q: '人本主义与精神分析最大的不同是？', opts: ['是否研究潜意识', '是否积极看待人', '是否有理论', '是否有实验'], answer: 1, explain: '人本主义更积极看待人的潜能。' }
+      ]
+    };
+
+    let currentMode = null;
+    let currentList = [];
+    let currentIndex = 0;
+
+    function getMastery() {
+      if (gameState.total === 0) return 0;
+      return Math.round((gameState.correct / gameState.total) * 100);
+    }
+
+    function renderPalace() {
+      document.getElementById('masteryText').textContent = getMastery() + '%';
+    }
+
+    function showKnowledge() {
+      document.getElementById('palaceScreen').classList.add('hidden');
+      document.getElementById('knowledgeScreen').classList.remove('hidden');
+    }
+
+    function startMode(mode) {
+      currentMode = mode;
+      currentList = [...questionBank[mode]].sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      document.getElementById('palaceScreen').classList.add('hidden');
+      document.getElementById('practiceScreen').classList.remove('hidden');
+      document.getElementById('practiceTitle').textContent = modeNames[mode];
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentList[currentIndex];
+      document.getElementById('questionText').textContent = q.q;
+      document.getElementById('optionsBox').innerHTML = '';
+      document.getElementById('hintText').textContent = '';
+      document.getElementById('actionArea').innerHTML = '';
+
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('div');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          gameState.total++;
+          if (i === q.answer) {
+            gameState.correct++;
+            btn.classList.add('correct');
+            document.getElementById('hintText').textContent = '✅ 先生微笑：“你懂了。” ' + q.explain;
+          } else {
+            gameState.wrong++;
+            btn.classList.add('wrong-flash');
+            gameState.wrongQuestions.push({ q: q.q, answer: q.opts[q.answer], explain: q.explain });
+            document.getElementById('hintText').textContent = `❌ 先生摇头：“再想想。” 正确答案：${q.opts[q.answer]}。${q.explain}`;
+          }
+          writeSave();
+          document.getElementById('actionArea').innerHTML = '<button class="btn" id="nextBtn">下一题</button>';
+          document.getElementById('nextBtn').addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex >= currentList.length) {
+              exitPractice();
+            } else {
+              renderQuestion();
+            }
+          });
+        });
+        document.getElementById('optionsBox').appendChild(btn);
+      });
+    }
+
+    function exitPractice() {
+      document.getElementById('practiceScreen').classList.add('hidden');
+      document.getElementById('palaceScreen').classList.remove('hidden');
+      renderPalace();
+    }
+
+    function renderWrong() {
+      const list = document.getElementById('wrongList');
+      list.innerHTML = '';
+      if (gameState.wrongQuestions.length === 0) {
+        list.innerHTML = '<div class="save-hint">❄️ 错题册空空如也。</div>';
+        return;
+      }
+      gameState.wrongQuestions.forEach((wq, idx) => {
+        const div = document.createElement('div');
+        div.className = 'wrong-item';
+        div.innerHTML = `
+          <div class="w-question">${wq.q}</div>
+          <div class="w-answer">正确答案：${wq.answer} ｜ ${wq.explain || ''}</div>
+          <button class="btn small secondary" data-idx="${idx}">标记为解决</button>
+        `;
+        div.querySelector('.btn').addEventListener('click', () => {
+          gameState.wrongQuestions.splice(idx, 1);
+          writeSave();
+          renderWrong();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('knowledgeBtn').addEventListener('click', showKnowledge);
+
+    document.querySelectorAll('.card-btn[data-mode]').forEach(card => {
+      card.addEventListener('click', () => startMode(card.dataset.mode));
+    });
+
+    document.getElementById('wrongBtn').addEventListener('click', () => {
+      document.getElementById('palaceScreen').classList.add('hidden');
+      document.getElementById('wrongScreen').classList.remove('hidden');
+      renderWrong();
+    });
+
+    document.getElementById('backPalaceFromKnowledgeBtn').addEventListener('click', () => {
+      document.getElementById('knowledgeScreen').classList.add('hidden');
+      document.getElementById('palaceScreen').classList.remove('hidden');
+      renderPalace();
+    });
+
+    document.getElementById('backPalaceBtn').addEventListener('click', () => {
+      document.getElementById('wrongScreen').classList.add('hidden');
+      document.getElementById('palaceScreen').classList.remove('hidden');
+      renderPalace();
+    });
+
+    document.getElementById('exitBtn').addEventListener('click', exitPractice);
+
+    renderPalace();
+  </script>
+</body>
+</html>
