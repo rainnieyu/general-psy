@@ -280,7 +280,6 @@
       你以秀女之身入宫，需依次参悟十四章心法，方能问鼎后位。
     </div>
 
-    <!-- 主界面 -->
     <div id="mainScreen" class="screen">
       <div class="top-bar">
         <div class="top-row">
@@ -297,7 +296,6 @@
       <div class="chapter-list" id="chapterList"></div>
     </div>
 
-    <!-- 个人属性面板 -->
     <div id="attrScreen" class="screen hidden">
       <div class="panel-box">
         <h2>个人属性</h2>
@@ -312,7 +310,6 @@
       </div>
     </div>
 
-    <!-- 冷宫错题面板 -->
     <div id="coldScreen" class="screen hidden">
       <div class="panel-box">
         <h2>冷宫错题册</h2>
@@ -447,30 +444,29 @@
       const list = document.getElementById('attrList');
       list.innerHTML = '';
 
-      const data14 = getChapter14Data();
-
-      const item = document.createElement('div');
-      item.className = 'panel-item';
-      item.innerHTML = `
-        <div class="p-title">第十四章 · 人生全程发展宫</div>
-        <div class="p-detail">
-          位份：皇后<br>
-          掌握度：${getChapter14Mastery()}%<br>
-          已答：${data14.total} 题 ｜ 正确：${data14.correct} 题 ｜ 错误：${data14.wrong} 题
-        </div>
-      `;
-      list.appendChild(item);
-
       chapters.forEach(ch => {
-        if (ch.num !== '第十四章') {
-          const i = document.createElement('div');
-          i.className = 'panel-item';
-          i.innerHTML = `
+        let itemHtml = '';
+        if (ch.num === '第十四章') {
+          const data14 = getChapter14Data();
+          itemHtml = `
             <div class="p-title">${ch.num} · ${ch.name}</div>
-            <div class="p-detail">尚未开放</div>
+            <div class="p-detail">
+              位份：${ch.rank}<br>
+              掌握度：${getChapter14Mastery()}%<br>
+              已答：${data14.total} 题 ｜ 正确：${data14.correct} 题 ｜ 错误：${data14.wrong} 题
+            </div>
           `;
-          list.appendChild(i);
+        } else {
+          itemHtml = `
+            <div class="p-title">${ch.num} · ${ch.name}</div>
+            <div class="p-detail">位份：${ch.rank} ｜ 尚未开始学习</div>
+          `;
         }
+
+        const item = document.createElement('div');
+        item.className = 'panel-item';
+        item.innerHTML = itemHtml;
+        list.appendChild(item);
       });
     }
 
