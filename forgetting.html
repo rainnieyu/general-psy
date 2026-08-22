@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>遗忘规律阁</title>
+  <style>
+    :root {
+      --bg: #e8e0d4;
+      --card: #f7f1e8;
+      --red: #7c2727;
+      --dark: #28231e;
+      --gold: #a98a5b;
+      --green: #2f6b4f;
+      --gray: #d9cfc0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", serif;
+      background: var(--bg);
+      color: var(--dark);
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px 16px 26px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      border: 1px solid #cbbda8;
+    }
+
+    h1 { font-size: 24px; color: var(--red); text-align: center; letter-spacing: 3px; margin-bottom: 4px; }
+    .subtitle { text-align: center; font-size: 14px; color: #6f6252; margin-bottom: 18px; line-height: 1.8; }
+
+    .screen { transition: all 0.2s ease; }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      font-size: 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .btn:hover { background: #5f1d1d; }
+    .btn.secondary { background: #6f5c43; }
+    .btn.ghost { background: transparent; color: var(--red); border: 1px solid var(--red); }
+    .btn.small { padding: 6px 12px; font-size: 13px; }
+    .center { text-align: center; margin-top: 12px; }
+
+    .top-bar {
+      background: #f3ece0;
+      border: 1px solid #d8c9b2;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .top-bar b { color: var(--red); }
+
+    .overview-card {
+      background: #f8f1e6;
+      border: 1px solid #d8c9b2;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .overview-card h3 { font-size: 15px; color: var(--red); margin-bottom: 10px; }
+
+    .mastery-bar { height: 14px; background: #eee4d3; border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .mastery-fill { height: 100%; background: linear-gradient(90deg, #b33a3a, #d9a13b, #2f6b4f); border-radius: 999px; transition: width 0.4s ease; }
+    .mastery-text { text-align: right; font-size: 13px; color: #675a4a; margin-bottom: 12px; }
+
+    .card-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .card-btn {
+      flex: 1 1 120px;
+      background: #faf6ef;
+      border: 1px solid #d8c9b2;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 13px;
+      color: #3e3328;
+    }
+    .card-btn:hover { border-color: var(--red); background: #fff4e2; transform: translateY(-2px); }
+    .card-btn .icon { font-size: 24px; display: block; margin-bottom: 4px; }
+
+    .scene-box {
+      background: #f1e8da;
+      border: 2px solid #c9b795;
+      border-radius: 20px;
+      padding: 16px;
+      min-height: 300px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 20px rgba(90,70,40,0.08);
+    }
+    .scene-title { font-size: 15px; color: #6b5437; letter-spacing: 1px; margin-bottom: 12px; font-weight: 600; text-align: center; }
+    .scene-text { font-size: 15px; line-height: 2; color: #3d332a; white-space: pre-line; margin-bottom: 14px; }
+
+    .knowledge-stage {
+      background: #faf3e7;
+      border: 1px solid #d8c9b2;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .knowledge-stage h4 { font-size: 15px; color: #3e3328; margin-bottom: 4px; }
+    .knowledge-stage p { font-size: 13px; color: #675a4a; line-height: 1.7; }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #e6dac8;
+      border: 1px solid #b7a482;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #3d332a;
+      transition: all 0.15s ease;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+    .option-btn:hover:not(:disabled) { background: #f0e6d4; border-color: #8f7040; }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { background: #dfeede; border-color: #4d7b5e; color: #1f4a32; font-weight: 600; }
+    .option-btn.wrong-flash { background: #f0c9c3; border-color: #a64b3a; }
+
+    .hint { font-size: 13px; color: #7c6a52; margin-top: 10px; font-style: italic; min-height: 20px; line-height: 1.6; }
+
+    .wrong-item {
+      background: #faf3f3;
+      border: 1px solid #e6caca;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .wrong-item .w-question { font-size: 14px; color: #3e3328; line-height: 1.6; margin-bottom: 4px; }
+    .wrong-item .w-answer { font-size: 13px; color: #675a4a; margin-bottom: 6px; }
+
+    .save-hint { text-align: center; font-size: 12px; color: #8a7b69; margin-top: 8px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <h1>遗忘规律阁</h1>
+    <div class="subtitle">艾宾浩斯遗忘曲线 · 遗忘理论</div>
+
+    <!-- 主界面 -->
+    <div id="palaceScreen" class="screen">
+      <div class="top-bar">
+        <span>阁楼掌握度：<b id="masteryText">0%</b></span>
+        <span>
+          <a href="chapter06.html" class="btn small ghost" style="text-decoration: none;">← 返回第6章</a>
+          <button id="wrongBtn" class="btn small ghost">❄️ 错题册</button>
+        </span>
+      </div>
+
+      <div class="overview-card">
+        <h3>🌫️ 遗忘规律阁</h3>
+        <p style="font-size: 14px; color: #4d4034; line-height: 1.8; white-space: pre-line;">
+          你走进遗忘规律阁，看见墙上画着一条曲线。
+
+          一位先生说：
+
+          “人学了东西，起初忘得最快，后来忘得慢。这条曲线，你可认得？”
+        </p>
+        <div class="card-row">
+          <div class="card-btn" id="knowledgeBtn">
+            <span class="icon">📜</span>
+            遗忘卷轴
+          </div>
+          <div class="card-btn" data-mode="theory">
+            <span class="icon">🕯️</span>
+            概念判断
+          </div>
+          <div class="card-btn" data-mode="case">
+            <span class="icon">🌸</span>
+            阁中旧事
+          </div>
+          <div class="card-btn" data-mode="compare">
+            <span class="icon">⚖️</span>
+            易混之辨
+          </div>
+        </div>
+      </div>
+
+      <div class="center">
+        <a href="chapter06.html" class="btn secondary" style="text-decoration: none;">返回第6章大地图</a>
+      </div>
+
+      <div class="save-hint">💾 进度自动保存，返回第6章总览即可看到本章进度</div>
+    </div>
+
+    <!-- 知识点界面 -->
+    <div id="knowledgeScreen" class="screen hidden">
+      <div class="top-bar">
+        <span>📜 遗忘卷轴</span>
+        <a href="chapter06.html" class="btn small ghost" style="text-decoration: none;">← 返回第6章</a>
+      </div>
+
+      <div class="scene-box">
+        <div class="scene-title">遗忘规律与理论</div>
+        <div class="scene-text">先生展开一卷书页，上面写着遗忘的规律。</div>
+
+        <div class="knowledge-stage">
+          <h4>📉 艾宾浩斯遗忘曲线</h4>
+          <p>遗忘进程先快后慢，学习后最初一段时间遗忘最快。</p>
+        </div>
+
+        <div class="knowledge-stage">
+          <h4>🌫️ 干扰说</h4>
+          <p>遗忘是因为其他信息的干扰，如前摄抑制和倒摄抑制。</p>
+        </div>
+
+        <div class="knowledge-stage">
+          <h4>⏳ 消退说</h4>
+          <p>记忆痕迹随时间的推移而逐渐消退。</p>
+        </div>
+      </div>
+
+      <div class="center">
+        <button id="backPalaceFromKnowledgeBtn" class="btn secondary">返回阁楼</button>
+        <a href="chapter06.html" class="btn secondary" style="margin-left: 8px; text-decoration: none;">返回第6章大地图</a>
+      </div>
+    </div>
+
+    <!-- 错题册界面 -->
+    <div id="wrongScreen" class="screen hidden">
+      <div class="top-bar">
+        <span>❄️ 遗忘规律阁错题册</span>
+        <a href="chapter06.html" class="btn small ghost" style="text-decoration: none;">← 返回第6章</a>
+      </div>
+
+      <div class="overview-card">
+        <h3>错题列表</h3>
+        <div id="wrongList"></div>
+      </div>
+
+      <div class="center">
+        <button id="backPalaceBtn" class="btn secondary">返回阁楼</button>
+        <a href="chapter06.html" class="btn secondary" style="margin-left: 8px; text-decoration: none;">返回第6章大地图</a>
+      </div>
+    </div>
+
+    <!-- 练习界面 -->
+    <div id="practiceScreen" class="screen hidden">
+      <div class="top-bar">
+        <span id="practiceTitle">练习</span>
+        <span>
+          <a href="chapter06.html" class="btn small ghost" style="text-decoration: none;">← 返回第6章</a>
+          <button id="exitBtn" class="btn small ghost">退出练习</button>
+        </span>
+      </div>
+      <div class="scene-box">
+        <div class="scene-text" id="questionText"></div>
+        <div id="optionsBox"></div>
+        <div class="hint" id="hintText"></div>
+      </div>
+      <div class="center" id="actionArea"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = 'puxin6_forget';
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function writeSave() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+    }
+
+    let gameState = loadSave() || {
+      total: 0,
+      correct: 0,
+      wrong: 0,
+      wrongQuestions: []
+    };
+
+    const modeNames = {
+      theory: '🕯️ 概念判断',
+      case: '🌸 阁中旧事',
+      compare: '⚖️ 易混之辨'
+    };
+
+    const questionBank = {
+      theory: [
+        { q: '艾宾浩斯遗忘曲线表明遗忘进程是？', opts: ['先快后慢', '先慢后快', '匀速', '没有规律'], answer: 0, explain: '遗忘进程先快后慢。' },
+        { q: '先前学习材料对后来学习的干扰称为？', opts: ['前摄抑制', '倒摄抑制', '消退', '压抑'], answer: 0, explain: '前摄抑制是先前学习干扰后来学习。' },
+        { q: '后来学习材料对先前学习的干扰称为？', opts: ['前摄抑制', '倒摄抑制', '消退', '压抑'], answer: 1, explain: '倒摄抑制是后来学习干扰先前学习。' }
+      ],
+      case: [
+        { q: '一个人先学了拼音，后学英语字母，结果拼音发音被干扰。这是？', opts: ['前摄抑制', '倒摄抑制', '消退', '压抑'], answer: 1, explain: '后来学的英语干扰了先前学的拼音，是倒摄抑制。' },
+        { q: '一个人先学了骑自行车，后来学骑三轮车总是不稳。这可能是？', opts: ['前摄抑制', '倒摄抑制', '消退', '压抑'], answer: 0, explain: '先前骑自行车的习惯干扰后来学三轮车，是前摄抑制。' },
+        { q: '学了新知识后，不及时复习，过几天就忘了大半。这最符合？', opts: ['遗忘曲线', '干扰说', '压抑说', '提取失败'], answer: 0, explain: '遗忘先快后慢，符合遗忘曲线。' }
+      ],
+      compare: [
+        { q: '前摄抑制与倒摄抑制的区别是？', opts: ['干扰方向不同', '遗忘快慢不同', '是否复习', '是否记忆'], answer: 0, explain: '前摄是旧干扰新，倒摄是新干扰旧。' },
+        { q: '消退说与干扰说的主要区别是？', opts: ['是否因时间还是干扰', '是否遗忘', '是否复习', '是否记忆'], answer: 0, explain: '消退说重时间，干扰说重信息干扰。' }
+      ]
+    };
+
+    let currentMode = null;
+    let currentList = [];
+    let currentIndex = 0;
+
+    function getMastery() {
+      if (gameState.total === 0) return 0;
+      return Math.round((gameState.correct / gameState.total) * 100);
+    }
+
+    function renderPalace() {
+      document.getElementById('masteryText').textContent = getMastery() + '%';
+    }
+
+    function showKnowledge() {
+      document.getElementById('palaceScreen').classList.add('hidden');
+      document.getElementById('knowledgeScreen').classList.remove('hidden');
+    }
+
+    function startMode(mode) {
+      currentMode = mode;
+      currentList = [...questionBank[mode]].sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      document.getElementById('palaceScreen').classList.add('hidden');
+      document.getElementById('practiceScreen').classList.remove('hidden');
+      document.getElementById('practiceTitle').textContent = modeNames[mode];
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentList[currentIndex];
+      document.getElementById('questionText').textContent = q.q;
+      document.getElementById('optionsBox').innerHTML = '';
+      document.getElementById('hintText').textContent = '';
+      document.getElementById('actionArea').innerHTML = '';
+
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('div');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          gameState.total++;
+          if (i === q.answer) {
+            gameState.correct++;
+            btn.classList.add('correct');
+            document.getElementById('hintText').textContent = '✅ 先生点头：“正是。” ' + q.explain;
+          } else {
+            gameState.wrong++;
+            btn.classList.add('wrong-flash');
+            gameState.wrongQuestions.push({ q: q.q, answer: q.opts[q.answer], explain: q.explain });
+            document.getElementById('hintText').textContent = `❌ 先生摇头：“再想想。” 正确答案：${q.opts[q.answer]}。${q.explain}`;
+          }
+          writeSave();
+          document.getElementById('actionArea').innerHTML = '<button class="btn" id="nextBtn">下一题</button>';
+          document.getElementById('nextBtn').addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex >= currentList.length) {
+              exitPractice();
+            } else {
+              renderQuestion();
+            }
+          });
+        });
+        document.getElementById('optionsBox').appendChild(btn);
+      });
+    }
+
+    function exitPractice() {
+      document.getElementById('practiceScreen').classList.add('hidden');
+      document.getElementById('palaceScreen').classList.remove('hidden');
+      renderPalace();
+    }
+
+    function renderWrong() {
+      const list = document.getElementById('wrongList');
+      list.innerHTML = '';
+      if (gameState.wrongQuestions.length === 0) {
+        list.innerHTML = '<div class="save-hint">❄️ 错题册空空如也。</div>';
+        return;
+      }
+      gameState.wrongQuestions.forEach((wq, idx) => {
+        const div = document.createElement('div');
+        div.className = 'wrong-item';
+        div.innerHTML = `
+          <div class="w-question">${wq.q}</div>
+          <div class="w-answer">正确答案：${wq.answer} ｜ ${wq.explain || ''}</div>
+          <button class="btn small secondary" data-idx="${idx}">标记为解决</button>
+        `;
+        div.querySelector('.btn').addEventListener('click', () => {
+          gameState.wrongQuestions.splice(idx, 1);
+          writeSave();
+          renderWrong();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('knowledgeBtn').addEventListener('click', showKnowledge);
+
+    document.querySelectorAll('.card-btn[data-mode]').forEach(card => {
+      card.addEventListener('click', () => startMode(card.dataset.mode));
+    });
+
+    document.getElementById('wrongBtn').addEventListener('click', () => {
+      document.getElementById('palaceScreen').classList.add('hidden');
+      document.getElementById('wrongScreen').classList.remove('hidden');
+      renderWrong();
+    });
+
+    document.getElementById('backPalaceFromKnowledgeBtn').addEventListener('click', () => {
+      document.getElementById('knowledgeScreen').classList.add('hidden');
+      document.getElementById('palaceScreen').classList.remove('hidden');
+      renderPalace();
+    });
+
+    document.getElementById('backPalaceBtn').addEventListener('click', () => {
+      document.getElementById('wrongScreen').classList.add('hidden');
+      document.getElementById('palaceScreen').classList.remove('hidden');
+      renderPalace();
+    });
+
+    document.getElementById('exitBtn').addEventListener('click', exitPractice);
+
+    renderPalace();
+  </script>
+</body>
+</html>
