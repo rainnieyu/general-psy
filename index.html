@@ -54,6 +54,53 @@
       line-height: 1.8;
     }
 
+    .screen { transition: all 0.2s ease; }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      font-size: 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .btn:hover { background: #5f1d1d; }
+    .btn.secondary { background: #6f5c43; }
+    .btn.ghost { background: transparent; color: var(--red); border: 1px solid var(--red); }
+    .btn.small { padding: 6px 12px; font-size: 13px; }
+
+    .top-bar {
+      background: #f3ece0;
+      border: 1px solid #d8c9b2;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .top-row b { color: var(--red); }
+
+    .top-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
     .chapter-list {
       display: flex;
       flex-direction: column;
@@ -71,11 +118,9 @@
       text-decoration: none;
       display: block;
     }
-
     .chapter-item:hover {
       border-color: var(--red);
       background: #fff4e2;
-      transform: translateY(-2px);
     }
 
     .chapter-num {
@@ -84,27 +129,23 @@
       letter-spacing: 1px;
       margin-bottom: 4px;
     }
-
     .chapter-name {
       font-size: 16px;
       font-weight: 600;
       margin-bottom: 4px;
     }
-
     .chapter-rank {
       font-size: 13px;
       color: #7a5c2e;
       margin-bottom: 6px;
       font-style: italic;
     }
-
     .chapter-desc {
       font-size: 13px;
       color: #675a4a;
       line-height: 1.6;
       margin-bottom: 8px;
     }
-
     .chapter-status {
       display: inline-block;
       font-size: 12px;
@@ -114,12 +155,85 @@
       color: #1b4d35;
     }
 
-    .save-hint {
+    .panel-box {
+      background: #f8f1e6;
+      border: 1px solid #d8c9b2;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel-box h2 {
+      font-size: 18px;
+      color: var(--red);
+      margin-bottom: 10px;
       text-align: center;
+      letter-spacing: 2px;
+    }
+    .mastery-bar {
+      height: 14px;
+      background: #eee4d3;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .mastery-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b33a3a, #d9a13b, #2f6b4f);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .mastery-text {
+      text-align: right;
+      font-size: 13px;
+      color: #675a4a;
+      margin-bottom: 12px;
+    }
+    .panel-item {
+      background: #faf6ef;
+      border: 1px solid #e2d4bd;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .panel-item .p-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #3e3328;
+      margin-bottom: 4px;
+    }
+    .panel-item .p-detail {
+      font-size: 13px;
+      color: #675a4a;
+      line-height: 1.6;
+    }
+    .wrong-item {
+      background: #faf3f3;
+      border: 1px solid #e6caca;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .wrong-item .w-chapter {
       font-size: 12px;
+      color: #a05252;
+      margin-bottom: 4px;
+    }
+    .wrong-item .w-question {
+      font-size: 14px;
+      color: #3e3328;
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+    .wrong-item .w-answer {
+      font-size: 13px;
+      color: #675a4a;
+    }
+    .empty-tip {
+      text-align: center;
+      font-size: 14px;
       color: #8a7b69;
-      margin-top: 14px;
-      font-style: italic;
+      padding: 30px 0;
+      line-height: 1.8;
     }
   </style>
 </head>
@@ -131,121 +245,244 @@
       你以秀女之身入宫，需依次参悟十四章心法，方能问鼎后位。
     </div>
 
-    <div class="chapter-list">
-      <a href="chapter01.html" class="chapter-item">
-        <div class="chapter-num">第一章</div>
-        <div class="chapter-name">心理学导论宫</div>
-        <div class="chapter-rank">位份：秀女</div>
-        <div class="chapter-desc">心理学的研究对象、方法、主要流派与历史发展</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
+    <div id="mainScreen" class="screen">
+      <div class="top-bar">
+        <div class="top-row">
+          <span>当前位份：<b id="rankText">秀女</b></span>
+          <span>总掌握度：<b id="totalMasteryText">0%</b></span>
+          <span>已开放章节：<b>14</b>/14</span>
+        </div>
+        <div class="top-buttons">
+          <button id="attrBtn" class="btn small">📖 个人属性</button>
+          <button id="coldBtn" class="btn small secondary">❄️ 冷宫错题</button>
+        </div>
+      </div>
 
-      <a href="chapter02.html" class="chapter-item">
-        <div class="chapter-num">第二章</div>
-        <div class="chapter-name">心理的神经生理机制宫</div>
-        <div class="chapter-rank">位份：答应</div>
-        <div class="chapter-desc">神经元、神经系统、大脑结构与功能</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter03.html" class="chapter-item">
-        <div class="chapter-num">第三章</div>
-        <div class="chapter-name">感觉宫</div>
-        <div class="chapter-rank">位份：常在</div>
-        <div class="chapter-desc">感觉的基本规律、视觉、听觉、其他感觉</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter04.html" class="chapter-item">
-        <div class="chapter-num">第四章</div>
-        <div class="chapter-name">知觉宫</div>
-        <div class="chapter-rank">位份：贵人</div>
-        <div class="chapter-desc">知觉的特性、空间知觉、时间与运动知觉、错觉</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter05.html" class="chapter-item">
-        <div class="chapter-num">第五章</div>
-        <div class="chapter-name">意识和注意宫</div>
-        <div class="chapter-rank">位份：嫔</div>
-        <div class="chapter-desc">意识状态、注意的种类与品质、注意理论</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter06.html" class="chapter-item">
-        <div class="chapter-num">第六章</div>
-        <div class="chapter-name">记忆宫</div>
-        <div class="chapter-rank">位份：妃</div>
-        <div class="chapter-desc">记忆的类型、过程、遗忘与记忆理论</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter07.html" class="chapter-item">
-        <div class="chapter-num">第七章</div>
-        <div class="chapter-name">思维宫</div>
-        <div class="chapter-rank">位份：贵妃</div>
-        <div class="chapter-desc">概念、问题解决、创造性思维、表象与想象</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter08.html" class="chapter-item">
-        <div class="chapter-num">第八章</div>
-        <div class="chapter-name">语言宫</div>
-        <div class="chapter-rank">位份：皇贵妃</div>
-        <div class="chapter-desc">语言的结构、理解、产生与语言获得</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter09.html" class="chapter-item">
-        <div class="chapter-num">第九章</div>
-        <div class="chapter-name">动机宫</div>
-        <div class="chapter-rank">位份：皇贵妃·掌事</div>
-        <div class="chapter-desc">需要、动机理论、意志行动</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter10.html" class="chapter-item">
-        <div class="chapter-num">第十章</div>
-        <div class="chapter-name">情绪和情感宫</div>
-        <div class="chapter-rank">位份：皇贵妃·协理六宫</div>
-        <div class="chapter-desc">情绪理论、情绪调节、情绪与身心健康</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter11.html" class="chapter-item">
-        <div class="chapter-num">第十一章</div>
-        <div class="chapter-name">能力宫</div>
-        <div class="chapter-rank">位份：皇后候选人</div>
-        <div class="chapter-desc">能力理论、智力结构、能力发展与个体差异</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter12.html" class="chapter-item">
-        <div class="chapter-num">第十二章</div>
-        <div class="chapter-name">人格宫</div>
-        <div class="chapter-rank">位份：皇后候选人·掌印</div>
-        <div class="chapter-desc">人格结构、人格理论、人格测评与成因</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter13.html" class="chapter-item">
-        <div class="chapter-num">第十三章</div>
-        <div class="chapter-name">学习宫</div>
-        <div class="chapter-rank">位份：皇后候选人·摄六宫事</div>
-        <div class="chapter-desc">学习的规律、经典条件作用、操作条件作用、认知学习</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
-
-      <a href="chapter14.html" class="chapter-item">
-        <div class="chapter-num">第十四章</div>
-        <div class="chapter-name">人生全程发展宫</div>
-        <div class="chapter-rank">位份：皇后</div>
-        <div class="chapter-desc">发展研究方法、认知发展、社会性发展、道德发展、成年与老年</div>
-        <span class="chapter-status">点击进入</span>
-      </a>
+      <div class="chapter-list" id="chapterList"></div>
     </div>
 
-    <div class="save-hint">💾 请从各章内部查看个人属性与错题册</div>
+    <div id="attrScreen" class="screen hidden">
+      <div class="panel-box">
+        <h2>个人属性</h2>
+        <div class="mastery-bar">
+          <div class="mastery-fill" id="attrTotalFill" style="width: 0%;"></div>
+        </div>
+        <div class="mastery-text">总掌握度：<b id="attrTotalText">0%</b></div>
+        <div id="attrList"></div>
+      </div>
+      <div style="text-align: center;">
+        <button id="backMainBtn" class="btn secondary">返回总入口</button>
+      </div>
+    </div>
+
+    <div id="coldScreen" class="screen hidden">
+      <div class="panel-box">
+        <h2>冷宫错题册</h2>
+        <div id="coldList"></div>
+      </div>
+      <div style="text-align: center;">
+        <button id="backMainFromColdBtn" class="btn secondary">返回总入口</button>
+      </div>
+    </div>
   </div>
+
+  <script>
+    const chapterPalaces = {
+      1: ['object','method','school','history'],
+      2: ['neuron','nervous','brain'],
+      3: ['basic','vision','hearing','other'],
+      4: ['character','space','time','illusion'],
+      5: ['conscious','quality','theory'],
+      6: ['types','forget','strategy'],
+      7: ['problem','concept','imagery'],
+      8: ['understand','produce','acquisition'],
+      9: ['mtheo','need','will'],
+      10: ['theory','regulation','health'],
+      11: ['intel','dev','diff','creativity'],
+      12: ['freudp','trait','humanistic','socialcog','test'],
+      13: ['pavlov','skinner','tolman','transfer','overview'],
+      14: ['freud','piaget','erikson','vygotsky','attachment','moral','method','language']
+    };
+
+    const chapters = [
+      { num: '第一章', name: '心理学导论宫', file: 'chapter01.html', rank: '秀女', desc: '心理学的研究对象、方法、主要流派与历史发展' },
+      { num: '第二章', name: '心理的神经生理机制宫', file: 'chapter02.html', rank: '答应', desc: '神经元、神经系统、大脑结构与功能' },
+      { num: '第三章', name: '感觉宫', file: 'chapter03.html', rank: '常在', desc: '感觉的基本规律、视觉、听觉、其他感觉' },
+      { num: '第四章', name: '知觉宫', file: 'chapter04.html', rank: '贵人', desc: '知觉的特性、空间知觉、时间与运动知觉、错觉' },
+      { num: '第五章', name: '意识和注意宫', file: 'chapter05.html', rank: '嫔', desc: '意识状态、注意的种类与品质、注意理论' },
+      { num: '第六章', name: '记忆宫', file: 'chapter06.html', rank: '妃', desc: '记忆的类型、过程、遗忘与记忆理论' },
+      { num: '第七章', name: '思维宫', file: 'chapter07.html', rank: '贵妃', desc: '概念、问题解决、创造性思维、表象与想象' },
+      { num: '第八章', name: '语言宫', file: 'chapter08.html', rank: '皇贵妃', desc: '语言的结构、理解、产生与语言获得' },
+      { num: '第九章', name: '动机宫', file: 'chapter09.html', rank: '皇贵妃·掌事', desc: '需要、动机理论、意志行动' },
+      { num: '第十章', name: '情绪和情感宫', file: 'chapter10.html', rank: '皇贵妃·协理六宫', desc: '情绪理论、情绪调节、情绪与身心健康' },
+      { num: '第十一章', name: '能力宫', file: 'chapter11.html', rank: '皇后候选人', desc: '能力理论、智力结构、能力发展与个体差异' },
+      { num: '第十二章', name: '人格宫', file: 'chapter12.html', rank: '皇后候选人·掌印', desc: '人格结构、人格理论、人格测评与成因' },
+      { num: '第十三章', name: '学习宫', file: 'chapter13.html', rank: '皇后候选人·摄六宫事', desc: '学习的规律、经典条件作用、操作条件作用、认知学习' },
+      { num: '第十四章', name: '人生全程发展宫', file: 'chapter14.html', rank: '皇后', desc: '发展研究方法、认知发展、社会性发展、道德发展、成年与老年' }
+    ];
+
+    function getChapterData(num) {
+      const ids = chapterPalaces[num] || [];
+      const prefix = 'puxin' + num + '_';
+      let total = 0, correct = 0, wrong = 0;
+      const wrongQuestions = [];
+
+      ids.forEach(id => {
+        try {
+          const raw = localStorage.getItem(prefix + id);
+          if (raw) {
+            const data = JSON.parse(raw);
+            total += data.total || 0;
+            correct += data.correct || 0;
+            wrong += data.wrong || 0;
+            if (data.wrongQuestions && data.wrongQuestions.length > 0) {
+              data.wrongQuestions.forEach(wq => {
+                wrongQuestions.push({
+                  chapter: '第' + num + '章',
+                  palace: id,
+                  q: wq.q,
+                  answer: wq.answer,
+                  explain: wq.explain
+                });
+              });
+            }
+          }
+        } catch {}
+      });
+
+      return { total, correct, wrong, wrongQuestions };
+    }
+
+    function getChapterMastery(num) {
+      const data = getChapterData(num);
+      if (data.total === 0) return 0;
+      return Math.round((data.correct / data.total) * 100);
+    }
+
+    function getTotalMastery() {
+      let total = 0;
+      chapters.forEach(ch => {
+        const num = parseInt(ch.num.replace('第','').replace('章',''));
+        total += getChapterMastery(num);
+      });
+      return Math.round(total / chapters.length);
+    }
+
+    function getCurrentRank() {
+      const m = getTotalMastery();
+      if (m >= 90) return '皇后';
+      if (m >= 75) return '皇贵妃';
+      if (m >= 60) return '贵妃';
+      if (m >= 45) return '妃';
+      if (m >= 30) return '嫔';
+      if (m >= 15) return '贵人';
+      if (m > 0) return '常在';
+      return '秀女';
+    }
+
+    function renderMain() {
+      document.getElementById('rankText').textContent = getCurrentRank();
+      document.getElementById('totalMasteryText').textContent = getTotalMastery() + '%';
+
+      const list = document.getElementById('chapterList');
+      list.innerHTML = '';
+
+      chapters.forEach(ch => {
+        const num = parseInt(ch.num.replace('第','').replace('章',''));
+        const m = getChapterMastery(num);
+        const item = document.createElement('a');
+        item.href = ch.file;
+        item.className = 'chapter-item';
+        item.innerHTML = `
+          <div class="chapter-num">${ch.num}</div>
+          <div class="chapter-name">${ch.name}</div>
+          <div class="chapter-rank">位份：${ch.rank}</div>
+          <div class="chapter-desc">${ch.desc}</div>
+          <span class="chapter-status">${m > 0 ? '掌握度 ' + m + '%' : '点击进入'}</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderAttr() {
+      const total = getTotalMastery();
+      document.getElementById('attrTotalFill').style.width = total + '%';
+      document.getElementById('attrTotalText').textContent = total + '%';
+
+      const list = document.getElementById('attrList');
+      list.innerHTML = '';
+
+      chapters.forEach(ch => {
+        const num = parseInt(ch.num.replace('第','').replace('章',''));
+        const data = getChapterData(num);
+        const m = getChapterMastery(num);
+        const item = document.createElement('div');
+        item.className = 'panel-item';
+        item.innerHTML = `
+          <div class="p-title">${ch.num} · ${ch.name}</div>
+          <div class="p-detail">
+            位份：${ch.rank}<br>
+            掌握度：${m}%<br>
+            ${data.total > 0 ? '已答：' + data.total + ' 题 ｜ 正确：' + data.correct + ' 题 ｜ 错误：' + data.wrong + ' 题' : '尚未开始学习'}
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderCold() {
+      const list = document.getElementById('coldList');
+      list.innerHTML = '';
+
+      let hasWrong = false;
+      chapters.forEach(ch => {
+        const num = parseInt(ch.num.replace('第','').replace('章',''));
+        const data = getChapterData(num);
+        if (data.wrongQuestions.length > 0) {
+          hasWrong = true;
+          data.wrongQuestions.forEach(wq => {
+            const div = document.createElement('div');
+            div.className = 'wrong-item';
+            div.innerHTML = `
+              <div class="w-chapter">${wq.chapter} · ${wq.palace}</div>
+              <div class="w-question">${wq.q}</div>
+              <div class="w-answer">正确答案：${wq.answer} ｜ ${wq.explain || ''}</div>
+            `;
+            list.appendChild(div);
+          });
+        }
+      });
+
+      if (!hasWrong) {
+        list.innerHTML = '<div class="empty-tip">冷宫空无一人。<br>你还没有错题，甚好。</div>';
+      }
+    }
+
+    document.getElementById('attrBtn').addEventListener('click', () => {
+      document.getElementById('mainScreen').classList.add('hidden');
+      document.getElementById('attrScreen').classList.remove('hidden');
+      renderAttr();
+    });
+
+    document.getElementById('coldBtn').addEventListener('click', () => {
+      document.getElementById('mainScreen').classList.add('hidden');
+      document.getElementById('coldScreen').classList.remove('hidden');
+      renderCold();
+    });
+
+    document.getElementById('backMainBtn').addEventListener('click', () => {
+      document.getElementById('attrScreen').classList.add('hidden');
+      document.getElementById('mainScreen').classList.remove('hidden');
+      renderMain();
+    });
+
+    document.getElementById('backMainFromColdBtn').addEventListener('click', () => {
+      document.getElementById('coldScreen').classList.add('hidden');
+      document.getElementById('mainScreen').classList.remove('hidden');
+      renderMain();
+    });
+
+    renderMain();
+  </script>
 </body>
 </html>
